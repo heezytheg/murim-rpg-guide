@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Murim RPG — Complete Script Guide</title>
+<style>
+  :root {
+    --bg: #0e0d12;
+    --panel: #16151c;
+    --panel-2: #1d1c25;
+    --accent: #c93434;
+    --accent-2: #e8a042;
+    --accent-3: #6a8eba;
+    --text: #e8e3d8;
+    --muted: #948b80;
+    --border: #2a2832;
+    --code-bg: #0a0910;
+    --good: #4a9963;
+    --warn: #c93434;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  header {
+    background: linear-gradient(135deg, #1a0a0a 0%, #0e0d12 100%);
+    border-bottom: 2px solid var(--accent);
+    padding: 40px 24px 32px;
+    text-align: center;
+  }
+  header h1 {
+    margin: 0 0 8px;
+    font-size: 2.4em;
+    letter-spacing: 3px;
+    color: var(--accent-2);
+  }
+  header p { margin: 0; color: var(--muted); font-style: italic; }
+  nav {
+    position: sticky;
+    top: 0;
+    background: rgba(22, 21, 28, 0.95);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    z-index: 10;
+  }
+  nav button {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 6px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.88em;
+    transition: all 0.15s ease;
+  }
+  nav button:hover { background: var(--accent); border-color: var(--accent); }
+  nav button.active { background: var(--accent); border-color: var(--accent); }
+  main { max-width: 1000px; margin: 0 auto; padding: 24px; }
+  section { display: none; animation: fadeIn 0.25s ease; }
+  section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  h2 {
+    color: var(--accent-2);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-top: 0;
+    font-size: 1.6em;
+    letter-spacing: 1px;
+  }
+  h3 { color: var(--accent-2); margin-top: 32px; font-size: 1.15em; }
+  h4 { color: var(--accent-3); margin-top: 20px; font-size: 1em; }
+  p { margin: 10px 0; }
+  code {
+    background: var(--code-bg);
+    color: var(--accent-2);
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: "SF Mono", "Monaco", "Cascadia Code", monospace;
+    font-size: 0.92em;
+  }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 16px;
+    overflow-x: auto;
+    font-family: "SF Mono", "Monaco", "Cascadia Code", monospace;
+    font-size: 0.86em;
+    line-height: 1.55;
+  }
+  pre code { background: none; color: var(--text); padding: 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0;
+    background: var(--panel);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  th, td { padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--panel-2); color: var(--accent-2); font-weight: 600; font-size: 0.92em; letter-spacing: 0.5px; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { white-space: nowrap; }
+  .cmd { color: var(--accent-2); font-family: monospace; font-weight: 600; }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 6px;
+    padding: 14px 18px;
+    margin: 16px 0;
+  }
+  .warn { background: #2a1410; border-left-color: var(--warn); color: #f7c8b8; }
+  .tip { background: #14241a; border-left-color: var(--good); color: #b8e0c4; }
+  .info { background: #141c2a; border-left-color: var(--accent-3); color: #c0d4ec; }
+  .step {
+    counter-increment: step;
+    margin: 12px 0;
+    padding: 12px 16px;
+    background: var(--panel);
+    border-left: 3px solid var(--accent-2);
+    border-radius: 4px;
+  }
+  .step::before {
+    content: "STEP " counter(step);
+    display: block;
+    font-size: 0.72em;
+    letter-spacing: 1.2px;
+    color: var(--accent-2);
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+  .steps { counter-reset: step; }
+  ul, ol { padding-left: 24px; }
+  ul li, ol li { margin-bottom: 6px; }
+  .realm-table td:first-child { color: var(--accent-2); font-weight: 600; }
+  .realm-table td.tier-mythic { color: #d8a8e8; }
+  .keybadge {
+    display: inline-block;
+    background: var(--code-bg);
+    color: var(--accent-2);
+    border: 1px solid var(--border);
+    padding: 1px 8px;
+    border-radius: 3px;
+    font-family: monospace;
+    font-size: 0.85em;
+  }
+  footer {
+    text-align: center;
+    padding: 32px 16px;
+    color: var(--muted);
+    font-style: italic;
+    border-top: 1px solid var(--border);
+    margin-top: 48px;
+  }
+  details {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 12px 0;
+  }
+  details summary {
+    cursor: pointer;
+    color: var(--accent-2);
+    font-weight: 600;
+  }
+  details[open] summary { margin-bottom: 12px; }
+  hr { border: none; border-top: 1px solid var(--border); margin: 32px 0; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚔ MURIM RPG — Script Guide</h1>
+  <p>The complete reference for installing, using, and troubleshooting the Murim RPG scripts</p>
+</header>
+
+<nav>
+  <button class="active" data-tab="overview">Overview</button>
+  <button data-tab="install">Install</button>
+  <button data-tab="commands">Commands</button>
+  <button data-tab="realms">Realms</button>
+  <button data-tab="cultivation">Cultivation</button>
+  <button data-tab="walls">The Six Walls</button>
+  <button data-tab="trackers">Trackers</button>
+  <button data-tab="damage">Auto-Damage</button>
+  <button data-tab="autorealm">Auto-Realm</button>
+  <button data-tab="files">Script Files</button>
+  <button data-tab="troubleshoot">Troubleshooting</button>
+</nav>
+
+<main>
+
+<!-- ============ OVERVIEW ============ -->
+<section id="overview" class="active">
+  <h2>Overview</h2>
+  <p>Murim RPG is a hard-mode Korean murim cultivation roleplay scenario for AI Dungeon. The scripts handle four core systems automatically:</p>
+  <table>
+    <tr><th>System</th><th>What it does</th></tr>
+    <tr><td><strong>Bracket Commands</strong></td><td>Type <code>[command]</code> in your input. The script intercepts, runs the command, and prepends the result to the next AI response.</td></tr>
+    <tr><td><strong>Auto-Realm</strong></td><td>Reads your "Starting Realm" answer from character creation and locks in HP, Qi, and stats automatically on turn one.</td></tr>
+    <tr><td><strong>Auto-Damage</strong></td><td>Parses every AI narration for combat verbs, body parts, fatal phrasing, and Qi deviation. Applies HP / Qi loss in real time. Fatal wounds end the run.</td></tr>
+    <tr><td><strong>Persistent Trackers</strong></td><td>Four story cards (Status, Combat, Inventory, Reputation) update every turn with your current state. The AI reads them and stays consistent with your stats.</td></tr>
+  </table>
+  <div class="panel info">
+    <strong>Hard mode philosophy:</strong> Wounds persist, NPCs scout before striking, higher realms dominate lower realms absolutely, and fatal phrasing in narration ends the run permanently. The system is designed to make every fight matter.
+  </div>
+</section>
+
+<!-- ============ INSTALL ============ -->
+<section id="install">
+  <h2>Installation</h2>
+  <p>The scenario installs as a single AI Dungeon scenario with four script files.</p>
+  <div class="steps">
+    <div class="step">Create a new AI Dungeon scenario named <strong>Murim RPG</strong>. <strong>Scenario type must be Simple Start or Character Creator</strong> — scripts do not run on Multiple Choice scenarios.</div>
+    <div class="step">Paste the <strong>Description</strong> into the description field.</div>
+    <div class="step">Paste the <strong>Opening Prompt</strong> (the character creation form with placeholders) into the prompt field.</div>
+    <div class="step">Paste the <strong>Memory / Plot Essentials</strong> into the Memory field.</div>
+    <div class="step">Paste the <strong>Author's Note</strong> into the Author's Note field.</div>
+    <div class="step">Paste the <strong>AI Instructions</strong> into the AI Instructions field.</div>
+    <div class="step">Paste each <strong>Story Card</strong> from your reference document one by one into AI Dungeon's Story Cards editor.</div>
+    <div class="step">Open the Scripts editor. Paste each script block (Library, Input, Context, Output) into its corresponding file. <strong>Save each file</strong> — the white dot next to the filename must disappear.</div>
+    <div class="step">Click the <strong>Play</strong> button from inside the script editor (not from the scenario lobby) to ensure the latest saved scripts attach.</div>
+    <div class="step">Fill in your character creation form. Pay attention to the <strong>Starting Realm</strong> field — that's what the auto-realm system reads.</div>
+    <div class="step">Type <code>[help]</code> as your first action. If the command list appears at the top of the AI's response, everything is working.</div>
+  </div>
+  <div class="panel warn">
+    <strong>⚠ Critical:</strong> Scripts only attach to <em>new adventures</em> created after the scripts are saved. If you already started an adventure before saving, you must start a fresh one.
+  </div>
+</section>
+
+<!-- ============ COMMANDS ============ -->
+<section id="commands">
+  <h2>Bracket Commands</h2>
+  <p>All commands use <code>[brackets]</code>. Type them anywhere in your input — the script extracts and runs them, then sends the cleaned text (or a neutral placeholder if your input was pure commands) to the AI.</p>
+  <p>Multiple commands per turn are allowed: <code>[cultivate] [status]</code> runs both.</p>
+
+  <h3>Core</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[help]</span></td><td>Show all commands</td></tr>
+    <tr><td><span class="cmd">[status]</span></td><td>Full inline character sheet</td></tr>
+    <tr><td><span class="cmd">[begin REALM]</span></td><td>Manual override — set starting realm and lock stats</td></tr>
+    <tr><td><span class="cmd">[reset]</span></td><td>Wipe all tracking, start fresh</td></tr>
+  </table>
+
+  <h3>Cultivation</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[cultivate]</span></td><td>Meditate; gain progress (5 + PER ÷ 4 % per call)</td></tr>
+    <tr><td><span class="cmd">[breakthrough]</span></td><td>Advance Stage or attempt Wall (requires 100% progress)</td></tr>
+  </table>
+
+  <h3>Skills &amp; Items</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[learn NAME]</span></td><td>Auto-categorizes as martial art or technique by name</td></tr>
+    <tr><td><span class="cmd">[forget NAME]</span></td><td>Remove from arts and techniques lists</td></tr>
+    <tr><td><span class="cmd">[add ITEM]</span></td><td>Add to inventory</td></tr>
+    <tr><td><span class="cmd">[use ITEM]</span></td><td>Use/consume item or pill (pills restore HP/Qi + 15% progress)</td></tr>
+    <tr><td><span class="cmd">[pill NAME]</span></td><td>Add a pill to your collection</td></tr>
+  </table>
+
+  <h3>Combat &amp; Health</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[heal]</span></td><td>Restore HP/Qi to full (active injuries persist)</td></tr>
+    <tr><td><span class="cmd">[dmg N]</span></td><td>Manually take N damage</td></tr>
+    <tr><td><span class="cmd">[qi +/-N]</span></td><td>Adjust current Qi by N</td></tr>
+    <tr><td><span class="cmd">[injury add TEXT]</span></td><td>Manually add a wound</td></tr>
+    <tr><td><span class="cmd">[injury clear]</span></td><td>Clear all active injuries</td></tr>
+  </table>
+
+  <h3>Stats &amp; Currency</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[stat STAT +/-N]</span></td><td>Adjust STR / AGI / PER / VIT / INT / LUK</td></tr>
+    <tr><td><span class="cmd">[coin TYPE +/-N]</span></td><td>Adjust copper / silver / gold / spirit</td></tr>
+  </table>
+
+  <h3>Sect &amp; Reputation</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[sect NAME]</span></td><td>Set sect affiliation</td></tr>
+    <tr><td><span class="cmd">[rep FACTION +/-N]</span></td><td>Adjust faction reputation (righteous / demonic / neutral / infamy)</td></tr>
+  </table>
+
+  <h3>Beast Taming</h3>
+  <table>
+    <tr><th>Command</th><th>Effect</th></tr>
+    <tr><td><span class="cmd">[beast add NAME tier N]</span></td><td>Bond a beast at tier 1–9, starting Trust 50</td></tr>
+    <tr><td><span class="cmd">[beast trust NAME +/-N]</span></td><td>Adjust bond Trust</td></tr>
+    <tr><td><span class="cmd">[beast remove NAME]</span></td><td>Release a bonded beast</td></tr>
+  </table>
+</section>
+
+<!-- ============ REALMS ============ -->
+<section id="realms">
+  <h2>Starting Realm Selection</h2>
+  <p>Your character creation answer to "Starting Realm" determines your initial power. The auto-realm system reads it on turn one and locks in everything below. <code>[begin REALM]</code> overrides it manually anytime.</p>
+
+  <table class="realm-table">
+    <tr><th>Realm</th><th>HP</th><th>Qi</th><th>Stat Range</th><th>Difficulty</th></tr>
+    <tr><td>Commoner</td><td>50</td><td>0</td><td>1</td><td>Brutal — you have nothing</td></tr>
+    <tr><td>Third Rate Realm</td><td>100</td><td>50</td><td>5</td><td>Standard hard mode</td></tr>
+    <tr><td>Second Rate Realm</td><td>160</td><td>120</td><td>8–10</td><td>Standard hard mode</td></tr>
+    <tr><td>First Rate Realm</td><td>240</td><td>200</td><td>10–18</td><td>Inner disciple tier</td></tr>
+    <tr><td>Expert Realm</td><td>380</td><td>340</td><td>14–30</td><td>Sect Elder tier — past 1st Wall</td></tr>
+    <tr><td>Master Realm</td><td>620</td><td>580</td><td>18–50</td><td>Sect Master tier — past 2nd Wall</td></tr>
+    <tr><td>Transcendental Realm</td><td>1020</td><td>980</td><td>24–80</td><td>Legend tier — past 3rd Wall</td></tr>
+    <tr><td>Unrestrained Realm</td><td>1700</td><td>1650</td><td>32–130</td><td>Top force — past 4th Wall</td></tr>
+    <tr><td>Profound Realm</td><td>2900</td><td>2850</td><td>42–210</td><td>Yin-Yang mastery — past 5th Wall</td></tr>
+    <tr><td>Life and Death Realm</td><td>5000</td><td>5000</td><td>55–340</td><td>Divine — past 6th Wall, true flight</td></tr>
+    <tr><td>The Void Realm</td><td>8500</td><td>8500</td><td>70–550</td><td>Manipulate space</td></tr>
+    <tr><td class="tier-mythic">The Will Realm</td><td>15000</td><td>15000</td><td>90–900</td><td>Godhood — easy mode</td></tr>
+  </table>
+
+  <h3>Accepted Spellings</h3>
+  <p>The script normalizes input: strips leading "the", trailing "realm", hyphens, underscores, and case. All of these work:</p>
+  <pre><code>Profound
+Profound Realm
+profound
+THE PROFOUND REALM
+profound-realm
+Third Rate
+Third Rate Realm
+3rd Rate
+Life and Death
+Will
+The Will Realm</code></pre>
+</section>
+
+<!-- ============ CULTIVATION ============ -->
+<section id="cultivation">
+  <h2>Cultivation Loop</h2>
+  <p>The standard progression cycle:</p>
+  <div class="steps">
+    <div class="step"><code>[cultivate]</code> repeatedly until progress reaches 100%. Each call grants <code>5 + (PER ÷ 4)</code>%. Higher PER = faster cultivation.</div>
+    <div class="step">At 100%, run <code>[breakthrough]</code>.</div>
+    <div class="step">If you're advancing within a realm (e.g., Inept Expert → Expert), success rate is ~70% + LUK bonus. Stage names update automatically.</div>
+    <div class="step">If you're at the top stage of a realm, <code>[breakthrough]</code> attempts a Wall crossing. See the Walls tab.</div>
+    <div class="step">On success at the realm boundary, the next realm's full preset is applied: HP, Qi, and stats jump to baseline.</div>
+  </div>
+
+  <h3>Stages Per Realm</h3>
+  <table>
+    <tr><th>Realm</th><th>Stages</th></tr>
+    <tr><td>Commoner</td><td>Single stage</td></tr>
+    <tr><td>Third / Second / First Rate</td><td>Early → Middle → Late</td></tr>
+    <tr><td>Expert</td><td>Inept Expert → Expert → Advanced Expert</td></tr>
+    <tr><td>Master</td><td>Master → Grand Master → Peak Master</td></tr>
+    <tr><td>Transcendental</td><td>Transcendent Master → Grand Master → Supreme Master</td></tr>
+    <tr><td>Unrestrained</td><td>Unrestrained Master → Grand Master → Supreme Master</td></tr>
+    <tr><td>Profound</td><td>Profound Master → Grand Master → Supreme Master</td></tr>
+    <tr><td>Life and Death</td><td>Single stage: Divine Master</td></tr>
+    <tr><td>Void</td><td>Void Master → Grand Master → Supreme Master</td></tr>
+    <tr><td>Will</td><td>Single stage: Willful Master</td></tr>
+  </table>
+
+  <h3>Pills &amp; Shortcuts</h3>
+  <p>Using a pill via <code>[use NAME]</code> grants <strong>+15% cultivation progress</strong> on top of full HP/Qi restoration. Stockpile pills before attempting Walls.</p>
+
+  <div class="panel tip">
+    <strong>Min-max tip:</strong> Boost LUK with <code>[stat LUK +N]</code> before Wall attempts. Each LUK point adds +0.5% to the success roll. At LUK 50, that's +25% — turning a 25% Wall into a 50%+ chance.
+  </div>
+</section>
+
+<!-- ============ WALLS ============ -->
+<section id="walls">
+  <h2>The Six Walls of Cultivation</h2>
+  <p>The Walls separate the major realm tiers. Each is a brutal threshold; failure causes Qi deviation, HP loss, and a permanent injury entry.</p>
+
+  <table>
+    <tr><th>Wall</th><th>Crossing</th><th>Base Success</th></tr>
+    <tr><td>1st Wall</td><td>First Rate → Expert Realm</td><td>~41%</td></tr>
+    <tr><td>2nd Wall</td><td>Expert → Master Realm</td><td>~37%</td></tr>
+    <tr><td>3rd Wall</td><td>Master → Transcendental Realm</td><td>~33%</td></tr>
+    <tr><td>4th Wall</td><td>Transcendental → Unrestrained Realm</td><td>~29%</td></tr>
+    <tr><td>5th Wall</td><td>Unrestrained → Profound Realm</td><td>~25%</td></tr>
+    <tr><td>6th Wall</td><td>Profound → Life and Death Realm</td><td>~21%</td></tr>
+  </table>
+  <p>Stage advancement <em>within</em> a realm has a base 70% success rate. LUK adds +0.5% per point to all breakthrough rolls.</p>
+
+  <h3>Failure Penalties</h3>
+  <table>
+    <tr><th>Type</th><th>Penalty</th></tr>
+    <tr><td>Failed Stage</td><td>−10% max HP, progress drops to 70%</td></tr>
+    <tr><td>Failed Wall</td><td>−25% max HP, progress drops to 50%, permanent "Qi deviation from failed Wall N" injury</td></tr>
+  </table>
+
+  <div class="panel warn">
+    Beyond the Sixth Wall, the Wall system ends. Void and Will Realm transitions are reshaping events rather than barriers; they require Dao comprehension and trigger the Profound Pact's attention.
+  </div>
+</section>
+
+<!-- ============ TRACKERS ============ -->
+<section id="trackers">
+  <h2>Persistent Story Card Trackers</h2>
+  <p>Four story cards update automatically every turn. They're identified by hidden sentinel keys, so the script always finds the same four cards and never duplicates them.</p>
+
+  <table>
+    <tr><th>Card Name</th><th>Sentinel Key</th><th>Contents</th></tr>
+    <tr><td><strong>Status</strong></td><td>trk_status</td><td>Realm + stage, progress %, all six stats, martial arts, techniques, sect, alive/deceased</td></tr>
+    <tr><td><strong>Combat</strong></td><td>trk_combat</td><td>HP, Qi, active injuries, condition (Stable / Wounded / Critical / Deceased)</td></tr>
+    <tr><td><strong>Inventory</strong></td><td>trk_inv</td><td>Items, pills, currency (copper/silver/gold/spirit), bonded beasts</td></tr>
+    <tr><td><strong>Reputation</strong></td><td>trk_rep</td><td>Righteous, Demonic, Neutral, Infamy scores</td></tr>
+  </table>
+
+  <p>All four trackers use the custom story card type <code>tracker</code>. They're pinned in your Story Cards UI under that type, easy to find and inspect.</p>
+
+  <h3>How the AI Sees Them</h3>
+  <p>Story cards in AI Dungeon trigger when their keys appear in the player's input or recent context. Trigger phrases like "I check my health" or "I look at my inventory" pull the relevant tracker into the AI's context window so it stays consistent with your stats.</p>
+
+  <div class="panel tip">
+    <strong>Tip:</strong> The AI doesn't need to be told your HP every turn — the Combat tracker is auto-injected when relevant. But mentioning your stats explicitly in your input ("with my Master Realm cultivation, I push back") helps the AI weight them in narration.
+  </div>
+</section>
+
+<!-- ============ DAMAGE ============ -->
+<section id="damage">
+  <h2>Auto-Damage Parsing</h2>
+  <p>The output modifier reads every AI narration and matches it against pattern lists. Damage is applied automatically — no <code>[dmg]</code> command needed.</p>
+
+  <h3>Damage Tiers</h3>
+  <table>
+    <tr><th>Tier</th><th>HP Loss</th><th>Trigger Examples</th></tr>
+    <tr><td>Severe</td><td>35–70</td><td>impales, runs through, skewers, tears through your chest, shatters your ribs, severs your arm, ruptures your meridians, organ wound, severe burn</td></tr>
+    <tr><td>Moderate</td><td>15–40</td><td>stabs, plunges into, deep gash, blood pours, breaks your wrist, slams into wall, fractures, dislocates, burns, frostbite, poisoning, projectile (arrow/dagger/dart)</td></tr>
+    <tr><td>Minor</td><td>5–20</td><td>cuts across your, strikes you in, punches, kicks, club/whip/whack/knee/elbow, headbutt, tackle, bites/claws/maul, choke/strangle, knocks the wind out</td></tr>
+    <tr><td>Glancing</td><td>1–6</td><td>grazes, scratches, nicks, scrapes, scuffs, glancing blow</td></tr>
+  </table>
+
+  <h3>Fatal Wounds — Instant Game Over</h3>
+  <p>The script ends the run immediately when narration includes any of these patterns:</p>
+  <ul>
+    <li>Head cut/severed/sliced/hacked/lopped/cleaved off</li>
+    <li>Decapitated, beheaded</li>
+    <li>Heart pierced/shattered/destroyed/crushed/stopped/impaled/torn/ripped/punctured/exploded/burst/ruptured</li>
+    <li>Throat slit/cut/torn/crushed/severed/opened/slashed</li>
+    <li>Spine/neck/spinal cord severed/snapped/shattered/broken/crushed/destroyed</li>
+    <li>Skull crushed/shattered/caved in/split/smashed/pulverized/cracked open</li>
+    <li>Brain scattered/splattered/destroyed/crushed/spilled</li>
+    <li>Dantian destroyed/shattered/annihilated/obliterated/crushed</li>
+    <li>"Strikes a fatal/killing/lethal/mortal/finishing/death blow"</li>
+    <li>"You die / are dead / are slain / perish / expire"</li>
+    <li>"Killed you / slays you / ends your life"</li>
+    <li>Disembowelment, evisceration, organs spilling out</li>
+    <li>Soul shattered/destroyed/devoured/extinguished</li>
+  </ul>
+
+  <h3>Qi Deviation</h3>
+  <p>Phrases like "your dantian shudders," "qi deviation strikes you," "meridians spasm," "drains your qi," "cultivation falters," "blood rises to your throat," "cough up blood," "vision blurs" drain Qi (10–60).</p>
+
+  <div class="panel warn">
+    <strong>Hard mode reminder:</strong> Once you die, only <code>[reset]</code> restores you. Plan combat carefully. NPCs are smart — they'll exploit openings, follow up successful strikes, and not give you free turns to recover.
+  </div>
+
+  <div class="panel tip">
+    <strong>If a wound shouldn't be fatal:</strong> Run <code>[reset]</code> and remind the AI in your input to reserve fatal phrasing only for genuine deaths.
+  </div>
+</section>
+
+<!-- ============ AUTO-REALM ============ -->
+<section id="autorealm">
+  <h2>Auto-Realm Assignment</h2>
+  <p>The script automatically reads your character creation answers via AI Dungeon's official <code>state.placeholders</code> array and locks in your starting realm without needing a manual command.</p>
+
+  <h3>How It Works</h3>
+  <div class="steps">
+    <div class="step">In your character creation form, the field labeled <strong>Starting Realm</strong> is what the script looks for.</div>
+    <div class="step">On the very first turn after character creation, the input modifier scans <code>state.placeholders</code> for any question containing "starting realm", "starting cultivation", or just "realm".</div>
+    <div class="step">The matching answer is parsed by the same fuzzy realm-matcher used by <code>[begin]</code>.</div>
+    <div class="step">The matching preset is applied: HP, Qi, all six stats, current stage, and progress reset to that realm's baseline.</div>
+    <div class="step">A confirmation banner — <code>[CHARACTER LOCKED IN — AUTO]</code> — appears at the top of the AI's first response.</div>
+  </div>
+
+  <h3>Manual Override</h3>
+  <p>If the auto-realm pickup doesn't fire (rare — usually means the character creation question was renamed), or if you want to change realms mid-game for any reason, run <code>[begin REALM]</code> at any point. This applies the preset and disables further auto-realm attempts.</p>
+
+  <div class="panel info">
+    <strong>Diagnosing auto-realm issues:</strong> If the auto-realm message never appears, your character creation form may be using a non-standard label. Type <code>[begin Profound Realm]</code> (or whatever your chosen tier) as your first input as a fallback. Then verify your form's realm field is labeled "Starting Realm" or contains the word "realm".
+  </div>
+</section>
+
+<!-- ============ FILES ============ -->
+<section id="files">
+  <h2>The Four Script Files</h2>
+  <p>AI Dungeon's script editor has four tabs. Each holds a different part of the system. They run in this order every turn:</p>
+
+  <h3>Library</h3>
+  <p>Loads first. Holds all shared functions: realm definitions, presets, command dispatcher, damage parser, story card sync, helper functions. Nothing executes here — it just defines the toolkit the other three files use.</p>
+
+  <h3>Input Modifier</h3>
+  <p>Runs when you submit text. Responsibilities:</p>
+  <ul>
+    <li>Initialize state if this is the first turn</li>
+    <li>Try auto-realm pickup from character creation</li>
+    <li>Detect bracket commands in your input</li>
+    <li>Run each command and queue its output</li>
+    <li>Strip commands from your input text, replace with neutral placeholder if input was pure commands</li>
+  </ul>
+  <div class="panel warn">
+    <strong>Critical:</strong> The input modifier never returns <code>{ text: "" }</code> or <code>{ stop: true }</code> — both throw "Unable to run scenario scripts" on AI Dungeon's Phoenix engine. The script always returns a valid non-empty text.
+  </div>
+
+  <h3>Context Modifier</h3>
+  <p>Runs after the input modifier, before the AI generates. Responsibilities:</p>
+  <ul>
+    <li>Re-try auto-realm if needed</li>
+    <li>Sync the four tracker cards with current state</li>
+    <li>Inject queued command output into <code>state.memory.frontMemory</code> as a backup display path so the AI sees the result</li>
+  </ul>
+
+  <h3>Output Modifier</h3>
+  <p>Runs after the AI generates, before you see the result. Responsibilities:</p>
+  <ul>
+    <li>Flush the command output queue and prepend it to the AI's text — this is the primary display path</li>
+    <li>Parse the AI narration for damage and Qi deviation patterns</li>
+    <li>Apply HP/Qi loss, add injury entries, end the run on fatal wounds</li>
+    <li>Re-sync trackers with the post-damage state</li>
+  </ul>
+
+  <h3>Why The Output Modifier Is Where Display Happens</h3>
+  <p>AI Dungeon's <code>state.message</code> field is documented as <em>"not yet implemented on Phoenix"</em>. The only reliable display path on the current engine is to prepend text to the AI's output. That's why the script queues command results during input/context and flushes them in output — it guarantees the player actually sees the result regardless of which generation flow triggered it.</p>
+</section>
+
+<!-- ============ TROUBLESHOOT ============ -->
+<section id="troubleshoot">
+  <h2>Troubleshooting</h2>
+
+  <details>
+    <summary>"Unable to run scenario scripts"</summary>
+    <p>This error is thrown by AI Dungeon when a modifier returns <code>{ text: "" }</code> or <code>{ stop: true }</code>, or when there's a JavaScript syntax error. Steps:</p>
+    <ol>
+      <li>Open the Console Log tab in the script editor and look for the error line.</li>
+      <li>Re-paste the four script files exactly as given. Make sure no characters got dropped in copy-paste.</li>
+      <li>Save each file. The white dot next to each filename must disappear.</li>
+      <li>Start a fresh adventure. Old adventures created before saving don't pick up new scripts.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>Commands don't trigger anything</summary>
+    <p>Most likely cause: scripts aren't running at all on your adventure. Diagnose:</p>
+    <ol>
+      <li>Settings → Gameplay → ensure Scripts is toggled on.</li>
+      <li>Confirm the scenario type is Simple Start or Character Creator (NOT Multiple Choice).</li>
+      <li>Click Play from inside the script editor, not from the scenario lobby.</li>
+      <li>Confirm all four script files are saved.</li>
+      <li>Start a fresh adventure.</li>
+      <li>Type <code>[help]</code> as the very first input. If nothing appears, scripts aren't running.</li>
+    </ol>
+  </details>
+
+  <details>
+    <summary>Trackers are duplicating</summary>
+    <p>Older versions of the script had this bug. The current version finds tracker cards by sentinel keys (<code>trk_status</code>, <code>trk_combat</code>, <code>trk_inv</code>, <code>trk_rep</code>) and updates in place via <code>updateStoryCard()</code>. If you see duplicates, you're running an old script — replace all four files with the latest versions. After replacing, manually delete the duplicate cards in the Story Cards UI.</p>
+  </details>
+
+  <details>
+    <summary>Auto-realm didn't fire</summary>
+    <p>Verify your character creation form's realm field is labeled "Starting Realm" (or contains "realm"). If it uses a different label, the auto-realm scanner won't find it. Workaround: run <code>[begin REALM]</code> manually as your first input.</p>
+  </details>
+
+  <details>
+    <summary>Damage isn't being applied</summary>
+    <p>The script parses second-person language: "the blade pierces <strong>your</strong> shoulder", "<strong>you</strong> stagger". If the AI writes in third person about your character, damage detection misses. Encourage second-person narration in your inputs and AI Instructions.</p>
+  </details>
+
+  <details>
+    <summary>I died from a wound that shouldn't be fatal</summary>
+    <p>The AI's narration triggered one of the fatal patterns. Run <code>[reset]</code> and remind the AI to reserve fatal phrasing for genuine deaths. You can also use the <code>[injury clear]</code> and <code>[heal]</code> commands to recover non-fatal damage.</p>
+  </details>
+
+  <details>
+    <summary>The AI keeps repeating itself</summary>
+    <p>The AI Instructions explicitly tell the model to vary sentence structure and avoid loops. If repetition still happens, type a meta-prompt like "shift the scene — introduce a new arrival" and the AI will pivot.</p>
+  </details>
+
+  <details>
+    <summary>The AI is letting me win against higher realms</summary>
+    <p>Reload the AI Instructions section — Cultivation Hierarchy Is Law is the strictest rule. If the model still softens, drop a brief reminder in your input: "(Hard mode — enforce realm hierarchy.)"</p>
+  </details>
+
+  <details>
+    <summary>How do I roleplay being healed by a doctor?</summary>
+    <p>Narrate the encounter, then run <code>[heal]</code> to restore HP/Qi and <code>[injury clear]</code> to wipe lingering wounds. For partial healing, use <code>[dmg -50]</code> (negative damage = healing) instead.</p>
+  </details>
+
+  <details>
+    <summary>I want to start over without losing scenario settings</summary>
+    <p>Run <code>[reset]</code>. The scenario, story cards, and scripts remain — only the tracked character state is wiped. After reset, run <code>[begin REALM]</code> to relock your stats.</p>
+  </details>
+
+  <div class="panel tip">
+    <strong>General hard-mode tip:</strong> Scout enemies' realms before engaging. Stockpile pills. Build alliances. Avoid fights you can't win. Cross Walls only when prepared. The Murim does not forgive recklessness.
+  </div>
+</section>
+
+</main>
+
+<footer>
+  ⚔ May your blade sing across the rivers and lakes ⚔
+</footer>
+
+<script>
+  document.querySelectorAll('nav button').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
